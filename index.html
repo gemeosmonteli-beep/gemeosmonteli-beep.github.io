@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Studio Montelli links</title>
-<meta name="claude:search" content="Link-in-bio page for Studio Montelli, makers of Unreal Engine assets. Visitors open the Fab store or go straight to a product listing, in English or Portuguese. Dark violet page with the hexagon logo, two large product cards and an animated spectrum wave behind them. Also called a linktree or bio links page.">
+<meta name="claude:search" content="Link-in-bio page for Studio Montelli, makers of Unreal Engine assets. Visitors open the Fab store or go straight to a product listing, in English or Portuguese. Dark violet page with the hexagon logo, two large product cards and a full-screen field of isometric diamonds that rise and glow in waves behind them. Also called a linktree or bio links page.">
 <meta name="description" content="Unreal Engine assets by Studio Montelli, available on Fab.">
 <meta property="og:title" content="Studio Montelli">
 <meta property="og:description" content="Unreal Engine assets, available on Fab.">
@@ -36,15 +36,13 @@ body{
     radial-gradient(ellipse 700px 520px at 100% 100%,var(--glow-teal),transparent),
     linear-gradient(var(--bg),var(--bg-deep));
 }
-/* Fundo animado: onda atrás do botão da loja (longe da logo) e barras de espectro no pé da tela */
-.stage{position:relative;padding:24px 0 88px}
-#wave{position:absolute;left:50%;bottom:-32px;width:100vw;height:200px;transform:translateX(-50%);z-index:-1;pointer-events:none}
-#bars{position:fixed;left:0;bottom:0;width:100%;height:110px;z-index:-1;pointer-events:none}
+/* Fundo: campo de losangos em 3D (script no fim da página) */
+#field{position:fixed;left:0;top:0;width:100%;height:100vh;height:100lvh;z-index:-1;pointer-events:none}
 /* Um idioma por vez */
 html[lang=en] [data-l=pt],html[lang=pt-BR] [data-l=en]{display:none}
 
-main{max-width:920px;margin:auto;padding:8px 20px 104px}
-nav{display:flex;justify-content:flex-end}
+main{max-width:920px;margin:auto;padding:8px 20px 120px}
+nav{display:flex;width:max-content;margin-left:auto;border-radius:12px;background:rgb(15 24 38/.88);overflow:hidden}
 nav button{
   min-width:48px;min-height:44px;border:0;background:none;color:var(--text-2);
   font:500 15px "Space Grotesk",system-ui,sans-serif;cursor:pointer;
@@ -59,15 +57,16 @@ a{color:inherit;text-decoration:none;-webkit-tap-highlight-color:transparent}
 :focus-visible{outline:3px solid var(--cyan);outline-offset:4px}
 .store{
   display:flex;align-items:center;justify-content:center;gap:10px;
-  max-width:440px;min-height:60px;margin:0 auto;padding:8px 20px;border-radius:16px;
+  max-width:440px;min-height:60px;margin:24px auto 60px;padding:8px 20px;border-radius:16px;
   background:var(--gradient);color:var(--bg);font-size:18px;font-weight:700;
 }
-.products{display:grid;gap:32px 28px;grid-template-columns:minmax(0,1fr)}
-.card{display:flex;flex-direction:column}
+.products{display:grid;gap:48px 24px;grid-template-columns:minmax(0,1fr)}
+.card{display:flex;flex-direction:column;padding:10px 10px 8px;border-radius:26px;background:rgb(15 24 38/.88)}
+.card>:not(.frame){margin-left:8px;margin-right:8px}
 .frame{display:block;padding:3px;border-radius:18px;background:var(--gradient);overflow:hidden}
 .frame img{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;border-radius:15px}
 h2{margin:14px 0 4px;font-size:24px;line-height:1.15;letter-spacing:-.01em}
-.card p{margin:0;color:var(--text-2)}
+.card p{margin-top:0;margin-bottom:0;color:var(--text-2)}
 .go{display:flex;margin-top:auto;align-items:center;gap:8px;min-height:36px;color:var(--cyan);font-weight:500}
 svg{flex:none;width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 @media(min-width:720px){.products{grid-template-columns:repeat(2,minmax(0,1fr))}}
@@ -79,7 +78,7 @@ svg{flex:none;width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:
 </style>
 </head>
 <body>
-<canvas id="bars" aria-hidden="true"></canvas>
+<canvas id="field" aria-hidden="true"></canvas>
 <main>
   <nav aria-label="Language / Idioma">
     <button id="en" type="button" lang="en" aria-label="English" aria-pressed="true">EN</button>
@@ -92,13 +91,10 @@ svg{flex:none;width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:
   </header>
 
   <!-- LINK DA LOJA -->
-  <div class="stage">
-  <canvas id="wave" aria-hidden="true"></canvas>
   <a class="store" href="https://www.fab.com/sellers/Studio%20Montelli">
     <span data-l="en">Visit our Fab store</span><span data-l="pt">Visite nossa loja na Fab</span>
     <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 10h14M11 4l6 6-6 6"/></svg>
   </a>
-  </div>
 
   <!-- PRODUTOS: para adicionar um, copie um bloco <a class="card"> inteiro -->
   <section class="products">
@@ -142,67 +138,107 @@ svg{flex:none;width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:
 }
 
 {
-  // Fundo animado nas cores do degradê da marca: onda de linhas + barras de espectro.
+  // Fundo: cada losango do grid é um bloco isométrico que sobe e acende quando a onda passa.
+  // Ondas saem da logo, e um toque na tela cria outra. Perto da logo o campo fica calmo e escuro.
+  const cv = document.getElementById('field'), g = cv.getContext('2d', { alpha: false });
+  const logo = document.querySelector('h1 img'), slogan = document.querySelector('header p');
   const still = matchMedia('(prefers-reduced-motion: reduce)');
-  const layer = id => ({ el: document.getElementById(id), g: document.getElementById(id).getContext('2d'), w: 0, h: 0 });
-  const wave = layer('wave'), bars = layer('bars');
-  let last = 0, raf = 0;
+  const RING_EVERY = 4.5, RING_SPEED = 230;      // segundos entre ondas, pixels por segundo
+  const VIOLET = [119, 113, 244], BLUE = [86, 151, 242], SKY = [56, 188, 240];   // degradê da marca
+  const NIGHT = [20, 19, 41], DEEP = [15, 24, 38], GLOW_V = [53, 39, 97], GLOW_T = [21, 50, 70];
 
-  const size = l => {
+  let w = 0, h = 0, tw = 0, th = 0, raf = 0, last = 0, time = 3.2, gap = 15;
+  let taps = [], mouse = null;
+
+  const clamp = v => v < 0 ? 0 : v > 1 ? 1 : v;
+  const mix = (a, b, k) => [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k, a[2] + (b[2] - a[2]) * k];
+  const css = (c, k = 1) => `rgb(${c[0] * k | 0},${c[1] * k | 0},${c[2] * k | 0})`;
+  const bump = (d, width) => Math.exp(-(d * d) / (width * width));
+
+  const size = () => {
     const d = Math.min(devicePixelRatio || 1, 2);
-    l.w = l.el.clientWidth; l.h = l.el.clientHeight;
-    l.el.width = Math.round(l.w * d); l.el.height = Math.round(l.h * d);
-    l.g.setTransform(d, 0, 0, d, 0, 0);
-    const c = l.g.createLinearGradient(0, 0, l.w, l.h);
-    c.addColorStop(0, '#7771F4'); c.addColorStop(.5, '#5697F2'); c.addColorStop(1, '#38BCF0');
-    l.g.fillStyle = l.g.strokeStyle = c;
+    w = cv.clientWidth; h = cv.clientHeight;
+    cv.width = Math.round(w * d); cv.height = Math.round(h * d);
+    g.setTransform(d, 0, 0, d, 0, 0);
+    tw = w < 600 ? 60 : 96; th = tw * 52 / 96;
   };
 
-  // Intensidade do "som" em cada ponto da tela, de 0 a 1
-  const level = (x, t) => Math.min(1, Math.abs(
-    Math.sin(x * .011 + t * .9) + Math.sin(x * .023 - t * 1.3) * .6 + Math.sin(x * .047 + t * 2.1) * .35) / 1.7);
-
-  const drawWave = ({ g, w, h }, t) => {
-    const LINES = 20, STEP = 8;
-    g.clearRect(0, 0, w, h);
-    g.lineWidth = 1.2;
-    for (let n = 0; n < LINES; n++) {
-      const k = n / (LINES - 1) * 2 - 1;
-      g.globalAlpha = .2 + .5 * (1 - Math.abs(k));
-      g.beginPath();
-      for (let x = -STEP; x <= w + STEP; x += STEP) {
-        const swell = Math.sin(x * .0085 + t * .55) * h * .15 + Math.sin(x * .019 - t * .8) * h * .05;
-        const spread = k * h * .26 * (.12 + level(x * .6, t * .6)) * Math.cos(x * .006 - t * .35 + k * .8);
-        g.lineTo(x, h * .5 + swell + spread);
-      }
-      g.stroke();
-    }
-  };
-
-  const drawBars = ({ g, w, h }, t) => {
-    g.clearRect(0, 0, w, h);
-    g.globalAlpha = .18;
-    for (let x = 2, i = 0; x < w; x += 10, i++) {
-      const bar = 5 + (h - 5) * level(x, t) * (.55 + .45 * Math.sin(i * 2.4 + t * 3.2));
-      g.fillRect(x, h - bar, 5, bar);
-    }
+  const face = (color, ...p) => {
+    g.fillStyle = color; g.beginPath(); g.moveTo(p[0], p[1]);
+    for (let i = 2; i < p.length; i += 2) g.lineTo(p[i], p[i + 1]);
+    g.closePath(); g.fill();
   };
 
   const draw = t => {
-    if (wave.el.getBoundingClientRect().bottom > 0) drawWave(wave, t);
-    drawBars(bars, t);
+    const a = tw / 2, b = th / 2, lift = tw * .62;
+    const off = scrollY * .3;                     // o campo rola mais devagar que a página
+    const box = logo.getBoundingClientRect();
+    const lx = box.left + box.width / 2, ly = box.top + box.height / 2;
+    const line = slogan.getBoundingClientRect(), sy = line.top + line.height / 2;
+    const reach = Math.hypot(w, h) + 200;
+    taps = taps.filter(p => (t - p.t) * 320 < reach);
+    g.lineWidth = 1; g.lineJoin = 'round';
+
+    const first = Math.floor(off / b) - 1, end = Math.ceil((off + h + lift) / b) + 1;
+    for (let r = first; r <= end; r++) {
+      const y = r * b - off;
+      for (let x = r & 1 ? a : 0; x <= w + a; x += tw) {
+        const wy = r * b, dl = Math.hypot(x - lx, (y - ly) * 1.5);
+
+        // Altura: ondulação lenta + ondas que saem da logo + toques + mouse
+        let e = .2 + .16 * Math.sin(x * .009 + wy * .013 - t * .8) + .13 * Math.sin(x * .016 - wy * .011 + t * .6);
+        for (let n = Math.floor(t / RING_EVERY); n >= 0; n--) {
+          const radius = (t - n * RING_EVERY) * RING_SPEED;
+          if (radius > reach * 1.5) break;
+          e += .75 * bump(dl - radius, 70);
+        }
+        for (const p of taps) {
+          const age = t - p.t;
+          e += Math.exp(-age * .7) * bump(Math.hypot(x - p.x, (y - p.y) * 1.5) - age * 320, 60);
+        }
+        if (mouse) e += .5 * bump(Math.hypot(x - mouse.x, (y - mouse.y) * 1.5), 110);
+
+        // 0 na logo, 1 longe dela; na faixa do slogan o brilho fica baixo para a leitura
+        const nearText = Math.abs(x - lx) < 150 + a ? bump(Math.max(0, sy - b - 10 - y, y - (sy + lift + b + 10)), 38) : 0;
+        const calm = clamp((Math.hypot(x - lx, y - ly) - 115) / 80) * (1 - .75 * nearText);
+        e = clamp(e) * calm;
+
+        const z = e * lift, top = y - z, k = clamp((x / w + y / h) / 2);
+        const hue = k < .5 ? mix(VIOLET, BLUE, k * 2) : mix(BLUE, SKY, k * 2 - 1);
+        const base = mix(mix(mix(NIGHT, DEEP, clamp(y / h)), GLOW_V, .75 * bump(dl, 330)), GLOW_T, .6 * clamp(k * 2 - 1.1));
+        const lit = mix(base, hue, e * e * .72);
+
+        if (z > 1) {
+          const foot = z + b;
+          face(css(lit, .53), x - a, top, x, top + b, x, top + b + foot, x - a, top + foot);
+          face(css(lit, .32), x + a, top, x, top + b, x, top + b + foot, x + a, top + foot);
+        }
+        face(css(lit), x, top - b, x + a, top, x, top + b, x - a, top);
+        g.strokeStyle = css(mix(base, hue, .1 + .75 * e));
+        g.stroke();
+      }
+    }
   };
+
   const tick = now => {
     raf = requestAnimationFrame(tick);
-    if (now - last < 32) return;   // cerca de 30 quadros por segundo, para poupar bateria
-    last = now; draw(now / 1000);
+    const passed = now - last;
+    if (passed < gap) return;
+    last = now; time += Math.min(passed, 50) / 1000;
+    const began = performance.now();
+    draw(time);
+    // Aparelho mais lento: cai para cerca de 30 quadros por segundo
+    if (performance.now() - began > 11) gap = 31;
   };
   const start = () => {
-    cancelAnimationFrame(raf); size(wave); size(bars);
-    drawWave(wave, last / 1000 || 4); drawBars(bars, last / 1000 || 4);
-    if (!still.matches) raf = requestAnimationFrame(tick);
+    cancelAnimationFrame(raf); size(); draw(time);
+    if (!still.matches) { last = performance.now(); raf = requestAnimationFrame(tick); }
   };
   addEventListener('resize', start);
+  addEventListener('scroll', () => { if (still.matches) draw(time); }, { passive: true });
+  addEventListener('pointerdown', e => { if (!still.matches) taps.push({ x: e.clientX, y: e.clientY, t: time }); });
+  addEventListener('pointermove', e => { if (e.pointerType === 'mouse') mouse = { x: e.clientX, y: e.clientY }; });
+  document.documentElement.addEventListener('pointerleave', () => { mouse = null; });
   still.addEventListener?.('change', start);
   start();
 }
