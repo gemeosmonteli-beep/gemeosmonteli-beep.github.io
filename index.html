@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Studio Montelli links</title>
+<meta name="claude:search" content="Link-in-bio page for Studio Montelli, makers of Unreal Engine assets. Visitors open the Fab store or go straight to a product listing, in English or Portuguese. Dark violet page with the hexagon logo and two large product cards. Also called a linktree or bio links page.">
+<meta name="description" content="Unreal Engine assets by Studio Montelli, available on Fab.">
+<meta property="og:title" content="Studio Montelli">
+<meta property="og:description" content="Unreal Engine assets, available on Fab.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://gemeosmonteli-beep.github.io/">
+<meta property="og:image" content="https://gemeosmonteli-beep.github.io/assets/share.png">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0F1826">
+<link rel="icon" href="assets/icon.png">
+<link rel="apple-touch-icon" href="assets/icon.png">
+<style>
+@font-face{font-family:"Space Grotesk";font-weight:400;font-display:swap;src:url(assets/space-grotesk-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:"Space Grotesk";font-weight:500;font-display:swap;src:url(assets/space-grotesk-latin-500-normal.woff2) format("woff2")}
+@font-face{font-family:"Space Grotesk";font-weight:700;font-display:swap;src:url(assets/space-grotesk-latin-700-normal.woff2) format("woff2")}
+
+/* Cores oficiais: BRAND/brand-guide.md */
+:root{
+  color-scheme:dark;
+  --bg:#141329; --bg-deep:#0F1826; --glow-violet:#352761; --glow-teal:#153246;
+  --cyan:#22D3EE; --text:#F4F5FF; --text-2:#A7ACCC; --rule:#606494;
+  --gradient:linear-gradient(135deg,#7771F4 0%,#5697F2 50%,#38BCF0 100%);
+}
+*{box-sizing:border-box;min-width:0}
+body{
+  margin:0;min-height:100vh;color:var(--text);
+  font:400 16px/1.5 "Space Grotesk",system-ui,sans-serif;
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='52'%3E%3Cpath d='M0 26 48 0l48 26-48 26z' fill='none' stroke='%23606494' stroke-opacity='.13'/%3E%3C/svg%3E"),
+    radial-gradient(ellipse 620px 460px at 50% 130px,var(--glow-violet),transparent),
+    radial-gradient(ellipse 700px 520px at 100% 100%,var(--glow-teal),transparent),
+    linear-gradient(var(--bg),var(--bg-deep));
+}
+/* Um idioma por vez */
+html[lang=en] [data-l=pt],html[lang=pt-BR] [data-l=en]{display:none}
+
+main{max-width:920px;margin:auto;padding:8px 20px 48px}
+nav{display:flex;justify-content:flex-end}
+nav button{
+  min-width:48px;min-height:44px;border:0;background:none;color:var(--text-2);
+  font:500 15px "Space Grotesk",system-ui,sans-serif;cursor:pointer;
+}
+nav button[aria-pressed=true]{color:var(--text);box-shadow:inset 0 -2px var(--cyan)}
+header{text-align:center}
+h1{margin:0}
+h1 img{display:block;height:150px;width:auto;margin:46px auto}
+header p{margin:0;color:var(--text-2);font-size:13px;letter-spacing:.08em}
+
+a{color:inherit;text-decoration:none;-webkit-tap-highlight-color:transparent}
+:focus-visible{outline:3px solid var(--cyan);outline-offset:4px}
+.store{
+  display:flex;align-items:center;justify-content:center;gap:10px;
+  max-width:440px;min-height:60px;margin:24px auto 32px;padding:8px 20px;border-radius:16px;
+  background:var(--gradient);color:var(--bg);font-size:18px;font-weight:700;
+}
+.products{display:grid;gap:32px 28px;grid-template-columns:minmax(0,1fr)}
+.card{display:flex;flex-direction:column}
+.frame{display:block;padding:3px;border-radius:18px;background:var(--gradient);overflow:hidden}
+.frame img{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;border-radius:15px}
+h2{margin:14px 0 4px;font-size:24px;line-height:1.15;letter-spacing:-.01em}
+.card p{margin:0;color:var(--text-2)}
+.go{display:flex;margin-top:auto;align-items:center;gap:8px;min-height:36px;color:var(--cyan);font-weight:500}
+svg{flex:none;width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+@media(min-width:720px){.products{grid-template-columns:repeat(2,minmax(0,1fr))}main{padding-bottom:72px}}
+@media(prefers-reduced-motion:no-preference){
+  .store svg,.go svg,.store,.frame{transition:transform .18s ease-out}
+  a:hover svg{transform:translateX(4px)}
+  .store:active,.card:active .frame{transform:scale(.985)}
+}
+</style>
+</head>
+<body>
+<main>
+  <nav aria-label="Language / Idioma">
+    <button id="en" type="button" lang="en" aria-label="English" aria-pressed="true">EN</button>
+    <button id="pt" type="button" lang="pt-BR" aria-label="Português" aria-pressed="false">PT</button>
+  </nav>
+
+  <header>
+    <h1><img src="assets/logo.png" alt="Studio Montelli"></h1>
+    <p>GAME DEVELOPMENT // TOOLS &amp; ASSETS</p>
+  </header>
+
+  <!-- LINK DA LOJA -->
+  <a class="store" href="https://www.fab.com/sellers/Studio%20Montelli">
+    <span data-l="en">Visit our Fab store</span><span data-l="pt">Visite nossa loja na Fab</span>
+    <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 10h14M11 4l6 6-6 6"/></svg>
+  </a>
+
+  <!-- PRODUTOS: para adicionar um, copie um bloco <a class="card"> inteiro -->
+  <section class="products">
+
+    <!-- Duskforged -->
+    <a class="card" href="https://www.fab.com/listings/46e81d48-7a4f-49a9-92aa-175de1f4bad0">
+      <span class="frame"><img src="assets/duskforged.jpg" width="1040" height="585" alt=""></span>
+      <h2>Duskforged Weapons</h2>
+      <p data-l="en">Modular dark medieval swords: 23 parts, over 1,000 combinations.<br>Unreal Engine 5.8+</p>
+      <p data-l="pt">Espadas medievais sombrias e modulares: 23 peças, mais de 1.000 combinações.<br>Unreal Engine 5.8+</p>
+      <span class="go"><span data-l="en">View on Fab</span><span data-l="pt">Ver na Fab</span>
+        <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 10h14M11 4l6 6-6 6"/></svg></span>
+    </a>
+
+    <!-- Material Starter Kit -->
+    <a class="card" href="https://www.fab.com/listings/85050dc3-32b4-4749-b1ab-65f855e5f764">
+      <span class="frame"><img src="assets/material-starter-kit.jpg" width="1040" height="585" alt=""></span>
+      <h2>Material Starter Kit</h2>
+      <p data-l="en">20 ready-to-use materials built on 2 master materials.<br>Unreal Engine 5.8+</p>
+      <p data-l="pt">20 materiais prontos para usar, feitos com 2 master materials.<br>Unreal Engine 5.8+</p>
+      <span class="go"><span data-l="en">View on Fab</span><span data-l="pt">Ver na Fab</span>
+        <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 10h14M11 4l6 6-6 6"/></svg></span>
+    </a>
+
+  </section>
+</main>
+<script>
+{
+  // Celular em português abre em PT; o resto do mundo abre em EN. A escolha manual fica salva.
+  const show = l => {
+    document.documentElement.lang = l === 'pt' ? 'pt-BR' : 'en';
+    for (const id of ['en', 'pt']) document.getElementById(id).setAttribute('aria-pressed', id === l);
+  };
+  let saved = null;
+  try { saved = localStorage.getItem('lang'); } catch {}
+  show(saved || (/^pt/i.test(navigator.language) ? 'pt' : 'en'));
+  for (const id of ['en', 'pt']) document.getElementById(id).addEventListener('click', () => {
+    show(id);
+    try { localStorage.setItem('lang', id); } catch {}
+  });
+}
+</script>
+</body>
+</html>
