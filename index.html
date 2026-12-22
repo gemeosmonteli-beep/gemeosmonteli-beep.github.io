@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Studio Montelli links</title>
-<meta name="claude:search" content="Link-in-bio page for Studio Montelli, makers of Unreal Engine assets. Visitors open the Fab store or go straight to a product listing, in English or Portuguese. Dark violet page with the hexagon logo and two large product cards. Also called a linktree or bio links page.">
+<meta name="claude:search" content="Link-in-bio page for Studio Montelli, makers of Unreal Engine assets. Visitors open the Fab store or go straight to a product listing, in English or Portuguese. Dark violet page with the hexagon logo, two large product cards and an animated spectrum wave behind them. Also called a linktree or bio links page.">
 <meta name="description" content="Unreal Engine assets by Studio Montelli, available on Fab.">
 <meta property="og:title" content="Studio Montelli">
 <meta property="og:description" content="Unreal Engine assets, available on Fab.">
@@ -28,7 +28,7 @@
 }
 *{box-sizing:border-box;min-width:0}
 body{
-  margin:0;min-height:100vh;color:var(--text);
+  margin:0;overflow-x:clip;min-height:100vh;color:var(--text);
   font:400 16px/1.5 "Space Grotesk",system-ui,sans-serif;
   background:
     url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='52'%3E%3Cpath d='M0 26 48 0l48 26-48 26z' fill='none' stroke='%23606494' stroke-opacity='.13'/%3E%3C/svg%3E"),
@@ -36,10 +36,14 @@ body{
     radial-gradient(ellipse 700px 520px at 100% 100%,var(--glow-teal),transparent),
     linear-gradient(var(--bg),var(--bg-deep));
 }
+/* Fundo animado: onda atrás do botão da loja (longe da logo) e barras de espectro no pé da tela */
+.stage{position:relative;padding:24px 0 88px}
+#wave{position:absolute;left:50%;bottom:-32px;width:100vw;height:200px;transform:translateX(-50%);z-index:-1;pointer-events:none}
+#bars{position:fixed;left:0;bottom:0;width:100%;height:110px;z-index:-1;pointer-events:none}
 /* Um idioma por vez */
 html[lang=en] [data-l=pt],html[lang=pt-BR] [data-l=en]{display:none}
 
-main{max-width:920px;margin:auto;padding:8px 20px 48px}
+main{max-width:920px;margin:auto;padding:8px 20px 104px}
 nav{display:flex;justify-content:flex-end}
 nav button{
   min-width:48px;min-height:44px;border:0;background:none;color:var(--text-2);
@@ -55,7 +59,7 @@ a{color:inherit;text-decoration:none;-webkit-tap-highlight-color:transparent}
 :focus-visible{outline:3px solid var(--cyan);outline-offset:4px}
 .store{
   display:flex;align-items:center;justify-content:center;gap:10px;
-  max-width:440px;min-height:60px;margin:24px auto 32px;padding:8px 20px;border-radius:16px;
+  max-width:440px;min-height:60px;margin:0 auto;padding:8px 20px;border-radius:16px;
   background:var(--gradient);color:var(--bg);font-size:18px;font-weight:700;
 }
 .products{display:grid;gap:32px 28px;grid-template-columns:minmax(0,1fr)}
@@ -66,7 +70,7 @@ h2{margin:14px 0 4px;font-size:24px;line-height:1.15;letter-spacing:-.01em}
 .card p{margin:0;color:var(--text-2)}
 .go{display:flex;margin-top:auto;align-items:center;gap:8px;min-height:36px;color:var(--cyan);font-weight:500}
 svg{flex:none;width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
-@media(min-width:720px){.products{grid-template-columns:repeat(2,minmax(0,1fr))}main{padding-bottom:72px}}
+@media(min-width:720px){.products{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(prefers-reduced-motion:no-preference){
   .store svg,.go svg,.store,.frame{transition:transform .18s ease-out}
   a:hover svg{transform:translateX(4px)}
@@ -75,6 +79,7 @@ svg{flex:none;width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:
 </style>
 </head>
 <body>
+<canvas id="bars" aria-hidden="true"></canvas>
 <main>
   <nav aria-label="Language / Idioma">
     <button id="en" type="button" lang="en" aria-label="English" aria-pressed="true">EN</button>
@@ -87,10 +92,13 @@ svg{flex:none;width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:
   </header>
 
   <!-- LINK DA LOJA -->
+  <div class="stage">
+  <canvas id="wave" aria-hidden="true"></canvas>
   <a class="store" href="https://www.fab.com/sellers/Studio%20Montelli">
     <span data-l="en">Visit our Fab store</span><span data-l="pt">Visite nossa loja na Fab</span>
     <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 10h14M11 4l6 6-6 6"/></svg>
   </a>
+  </div>
 
   <!-- PRODUTOS: para adicionar um, copie um bloco <a class="card"> inteiro -->
   <section class="products">
@@ -131,6 +139,72 @@ svg{flex:none;width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:
     show(id);
     try { localStorage.setItem('lang', id); } catch {}
   });
+}
+
+{
+  // Fundo animado nas cores do degradê da marca: onda de linhas + barras de espectro.
+  const still = matchMedia('(prefers-reduced-motion: reduce)');
+  const layer = id => ({ el: document.getElementById(id), g: document.getElementById(id).getContext('2d'), w: 0, h: 0 });
+  const wave = layer('wave'), bars = layer('bars');
+  let last = 0, raf = 0;
+
+  const size = l => {
+    const d = Math.min(devicePixelRatio || 1, 2);
+    l.w = l.el.clientWidth; l.h = l.el.clientHeight;
+    l.el.width = Math.round(l.w * d); l.el.height = Math.round(l.h * d);
+    l.g.setTransform(d, 0, 0, d, 0, 0);
+    const c = l.g.createLinearGradient(0, 0, l.w, l.h);
+    c.addColorStop(0, '#7771F4'); c.addColorStop(.5, '#5697F2'); c.addColorStop(1, '#38BCF0');
+    l.g.fillStyle = l.g.strokeStyle = c;
+  };
+
+  // Intensidade do "som" em cada ponto da tela, de 0 a 1
+  const level = (x, t) => Math.min(1, Math.abs(
+    Math.sin(x * .011 + t * .9) + Math.sin(x * .023 - t * 1.3) * .6 + Math.sin(x * .047 + t * 2.1) * .35) / 1.7);
+
+  const drawWave = ({ g, w, h }, t) => {
+    const LINES = 20, STEP = 8;
+    g.clearRect(0, 0, w, h);
+    g.lineWidth = 1.2;
+    for (let n = 0; n < LINES; n++) {
+      const k = n / (LINES - 1) * 2 - 1;
+      g.globalAlpha = .2 + .5 * (1 - Math.abs(k));
+      g.beginPath();
+      for (let x = -STEP; x <= w + STEP; x += STEP) {
+        const swell = Math.sin(x * .0085 + t * .55) * h * .15 + Math.sin(x * .019 - t * .8) * h * .05;
+        const spread = k * h * .26 * (.12 + level(x * .6, t * .6)) * Math.cos(x * .006 - t * .35 + k * .8);
+        g.lineTo(x, h * .5 + swell + spread);
+      }
+      g.stroke();
+    }
+  };
+
+  const drawBars = ({ g, w, h }, t) => {
+    g.clearRect(0, 0, w, h);
+    g.globalAlpha = .18;
+    for (let x = 2, i = 0; x < w; x += 10, i++) {
+      const bar = 5 + (h - 5) * level(x, t) * (.55 + .45 * Math.sin(i * 2.4 + t * 3.2));
+      g.fillRect(x, h - bar, 5, bar);
+    }
+  };
+
+  const draw = t => {
+    if (wave.el.getBoundingClientRect().bottom > 0) drawWave(wave, t);
+    drawBars(bars, t);
+  };
+  const tick = now => {
+    raf = requestAnimationFrame(tick);
+    if (now - last < 32) return;   // cerca de 30 quadros por segundo, para poupar bateria
+    last = now; draw(now / 1000);
+  };
+  const start = () => {
+    cancelAnimationFrame(raf); size(wave); size(bars);
+    drawWave(wave, last / 1000 || 4); drawBars(bars, last / 1000 || 4);
+    if (!still.matches) raf = requestAnimationFrame(tick);
+  };
+  addEventListener('resize', start);
+  still.addEventListener?.('change', start);
+  start();
 }
 </script>
 </body>
